@@ -1,0 +1,96 @@
+---
+layout: default
+title: 肆季物語
+---
+
+<!-- Site Title
+================================================== -->
+<div class="banner" id="themeBanner" style="background-image:url({% include banner.html %})">
+    <div id="daily" class="container">
+        <h3 class="sitetitle" id="zh"></h3>
+        <p class="lead" id="en"></p>
+    </div>
+</div>
+<div class="site-content">
+<div class="container">
+<div class="main-content">
+    
+{% if page.url == "/" %}
+<!-- Featured
+================================================== -->
+<section class="featured-posts">
+    <div class="section-title">
+        <h2><span>四季皆为风景</span></h2>
+    </div>
+    <div class="row">
+
+    {% for post in site.posts %}
+
+        {% if post.featured == true %}
+
+            {% include featuredbox.html %}
+
+        {% endif %}
+
+    {% endfor %}
+
+    </div>
+</section>
+
+{% endif %}
+
+<!-- Posts Index
+================================================== -->
+
+<section class="recent-posts">
+
+    <div class="section-title">
+
+        <h2><span>四季皆有故事</span></h2>
+
+    </div>
+
+    <div class="row listrecent">
+
+        {% for post in paginator.posts %}
+
+        {% include postbox.html %}
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+<!-- Pagination
+================================================== -->
+<div class="bottompagination">
+<div class="pointerup"><i class="fa-solid fa-caret-up"></i></div>
+<span class="navigation" role="navigation">
+    {% include pagination.html %}
+</span>
+</div>
+</div>
+
+<script>
+function icibaCallback(data) {
+  document.getElementById('en').textContent = data.content;
+  document.getElementById('zh').textContent = data.note;
+}
+var s = document.createElement('script');
+s.src = 'https://open.iciba.com/dsapi/?callback=icibaCallback';
+document.body.appendChild(s);
+</script>
+<script>
+(function () {
+  var base = "https://cos.ezradio.net/theme/banner/";
+  var tail = new Date().getDate() % 10;
+  var url  = base + "tbh" + tail + ".avif";
+  var el   = document.getElementById("themeBanner");
+  if (!el) return;
+  var probe = new Image();
+  probe.onload  = function () { el.style.backgroundImage = "url(" + url + ")"; };
+  probe.onerror = function () { /* 保持 banner.html 的兜底图不变 */ };
+  probe.src = url;
+})();
+</script>

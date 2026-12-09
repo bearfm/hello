@@ -1,0 +1,74 @@
+# Site
+name: "四季物语"
+title: "肆季物語 | 四季物语"
+description: "提供生活探索、旅行随笔、美食家居的思考、观察和主观评论，以及城市独特的文化生活。"
+lang: zh-CN
+locale: zh_CN
+logo: 'assets/images/favicon.png'
+favicon: 'assets/images/favicon.png'
+baseurl: ''
+url: 'https://4ji.org'
+include: ["_pages"]
+permalink: /:title/
+
+# Authors
+authors:
+  me:
+    name: 文刀刘
+    display_name: 文刀刘
+    avatar: 'https://cos.ezradio.net/theme/user-fido.avif?imageSlim'
+    email: hello@4ji.org
+    web: https://4ji.org
+    twitter: https://x.com/
+    description: "我的理想是做一个有文化的暴发户"
+  colin:
+    name: Colin
+    display_name: 熊的猫    
+    avatar: 'assets/images/avatar.png'
+    gravatar: b1cc14991db7a456fcd761680bbc8f81
+    email: ik8@163.com
+    web: https://t.me/tuluckily
+    twitter: https://x.com/
+    description: "天空一无所有，为何给我安慰"
+
+# Plugins
+plugins:
+  - jekyll-paginate
+  - jekyll-sitemap
+  - jekyll-feed
+  - jekyll-seo-tag
+  - jekyll-archives
+  - jekyll-redirect-from
+    
+# Archives
+jekyll-archives:
+  enabled:
+    - categories
+  layout: archive
+  permalinks:
+    category: '/category/:name/'
+    
+# Pagination 
+paginate: 6
+paginate_path: /page:num/
+    
+# Other
+markdown: kramdown
+
+kramdown:
+  input: GFM
+  syntax_highlighter: rouge
+  syntax_highlighter_opts:
+    block:
+      line_numbers: true
+
+# Adsense (change to "enabled" to activate, also your client id and ad slot. Create a new ad unit from your Adsense account to get the slot.)
+adsense: "disabled"
+adsense-data-ad-client: "ca-pub-3412143450191416"
+adsense-data-ad-slot: "1363087678"
+
+# Lazy Images ("enabled" or "disabled")
+lazyimages: "disabled"
+
+exclude: [changelog.md, LICENSE.txt, README.md, Gemfile, Gemfile.lock]
+excerpt_separator: "<!--more-->"

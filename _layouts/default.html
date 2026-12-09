@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="{{ site.lang }}">
+<head>
+<script>
+const t = localStorage.getItem('theme') || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+document.documentElement.setAttribute('data-theme', t);
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<meta name="amber-verification" content="amber-verify-calabozo-c68bf1" />
+<link rel="icon" href="{{ site.baseurl }}/favicon.ico">
+<title>{{ page.title }} | {{site.name}}（4ji.org）</title>
+{% seo %}
+<link rel="stylesheet" href="https://cos.ezradio.net/ajax/libs/bootstrap/5.3.9/css/bootstrap.min.css" integrity="sha512-ZuV2yPmu5OcwTgfUHURSM2QYEMPA9UIPpMr/U9gJEdRB+1VcCJaUc/GJrO9WwZVNR3JB7mgzkRtRwor+BcaPAA==" crossorigin="anonymous" referrerpolicy="no-referrer">
+<link href="{{ site.baseurl }}/assets/css/screen.css?v=1" rel="stylesheet">
+<link href="{{ site.baseurl }}/assets/css/main.css" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.cn/css2?family=LXGW+WenKai+Mono+TC&family=Mochiy+Pop+P+One&family=Noto+Serif+SC:wght@200..900&display=swap">
+<link rel="stylesheet" href="https://cos.ezradio.net/ajax/libs/font-awesome/7.3.1/css/all.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+<script src="https://cos.ezradio.net/ajax/libs/jquery/4.1.0/jquery.min.js" integrity="sha512-LAwtVcZXPhBWVFQr9JK27ozsjKIZWJ6Y811gxInOV82L55pvK12upCcTye8dhlVJ5iIllnd4LO0zq9Ue80vxbQ==" crossorigin="anonymous"></script>
+</head>
+
+{% capture layout %}{% if page.layout %}layout-{{ page.layout }}{% endif %}{% endcapture %}
+<body class="{{layout}}">
+<!-- Begin Menu Navigation
+================================================== -->
+<nav class="navbar navbar-expand-lg fixed-top mediumnavigation nav-down" data-bs-theme="light">
+
+    <div class="container pe-0">
+
+    <!-- Begin Logo -->
+    <a href="{{ site.baseurl }}/">
+        <div class="logo">
+            <span class="logo-main">四季</span>
+            <span class="logo-sub">物语</span>
+        </div>
+    </a>
+    <!-- End Logo -->
+
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMediumish" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+    <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navbarMediumish">
+
+        <!-- Begin Menu -->
+
+            <ul class="navbar-nav ms-auto">
+
+                {% if page.url == "/" %}
+                <li class="nav-item active">
+                {% else %}
+                <li class="nav-item">
+                {% endif %}
+                <a class="nav-link titlea" href="{{ site.baseurl }}/categories/">Blog</a>
+                </li>
+
+                <li class="nav-item">
+                <a class="nav-link titlea" href="{{ site.baseurl }}/about/">About</a>
+                </li>
+
+                <li class="nav-item">
+                <a class="nav-link titlea" href="{{ site.baseurl }}/friend/">Friend</a>
+                </li>
+
+                <li class="nav-item">
+                <a class="nav-link titlea" target="_blank" href="{{ site.baseurl }}/go-links/radio/">Radio</a>
+                </li>
+
+                <li class="nav-item">
+                <a class="nav-link" target="_blank" href="{{ site.baseurl }}/search/"><i class="fa-solid fa-magnifying-glass"></i></a>
+                </li>
+
+                <li class="nav-item">
+                <a id="themeBtn" class="nav-link" href="javascript:void(0);"><i class="fa-solid fa-circle-half-stroke"></i></a>
+                </li>
+            </ul>
+
+        <!-- End Menu -->
+
+    </div>
+
+    </div>
+</nav>
+<!-- End Navigation
+================================================== -->
+
+<!-- Content
+================================================== -->
+{{ content }}
+ 
+<div class="alertbar">
+	<div class="container text-center">
+		<span><img src="{{ site.baseurl }}/{{ site.logo }}" alt="{{site.title}}" style="width: 24px;"> &nbsp; 别错过我们的任何故事，订阅我们的新闻简报</span>
+        <form id="amber-sub-bar" class="wj-contact-form validate" target="_blank" novalidate>
+             <div class="mc-field-group">
+                <input name="email" type="email" required placeholder="输入邮箱订阅电子报"  class="required email" id="mce-EMAIL"  />
+                <input name="website" type="text" style="display:none" tabindex="-1" autocomplete="off" />
+                <input type="submit"  class="heart">&nbsp;</input>
+                <span data-msg style="font-size:12px;color:#666"></span>
+             </div>
+        </form>
+	</div>
+</div>
+</div>
+
+<!-- Categories Jumbotron
+================================================== -->
+<div class="jumbotron fortags">
+	<div class="d-md-flex h-100">
+		<div class="col-md-4 transpdark align-self-center text-center h-100">
+            <div class="d-md-flex align-items-center justify-content-center h-100">
+                <h2 class="d-md-block align-self-center py-1 font-weight-light">文章分类 <span class="d-none d-md-inline">→</span></h2>
+            </div>
+		</div>
+		<div class="col-md-8 p-5 align-self-center text-center">
+            {% assign categories_list = site.categories %}
+            {% if categories_list.first[0] == null %}
+                {% for category in categories_list %}
+                    <a class="mt-1 mb-1" href="{{site.baseurl}}/categories#{{ category | url_escape | strip | replace: ' ', '-' }}">{{ category | camelcase }} ({{ site.tags[category].size }})</a>
+                {% endfor %}
+            {% else %}
+                {% for category in categories_list %}
+                    <a class="mt-1 mb-1" href="{{site.baseurl}}/categories#{{ category[0] | url_escape | strip | replace: ' ', '-' }}">{{ category[0] | camelcase }} ({{ category[1].size }})</a>
+                {% endfor %}
+            {% endif %}
+            {% assign categories_list = nil %}
+		</div>
+	</div>
+</div>
+
+<!-- Begin Footer
+================================================== -->
+<footer class="footer">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-6 col-sm-6 text-center text-lg-start">
+                Copyright © {{ site.time | date: "%Y" }} {{ site.name }}(4ji.org) <a target="_blank" href="{{ site.baseurl }}/feed.xml"><i class="fa-solid fa-square-rss"></i></a>
+            </div>
+            <div class="col-md-6 col-sm-6 text-center text-lg-end">    
+                Powered by <a target="_blank" href="{{ site.baseurl }}/go-links/jekyll/">Jekyll</a>. Theme by <a target="_blank" href="{{ site.baseurl }}/go-links/mediumish/">Mediumish <i class="fa-brands fa-github"></i></a>.
+            </div>
+        </div>
+    </div>
+</footer>
+<!-- End Footer
+================================================== -->
+
+</div> <!-- /.site-content -->
+
+<!-- Scripts
+================================================== -->
+
+<script src="https://cos.ezradio.net/ajax/libs/bootstrap/5.3.9/js/bootstrap.bundle.min.js" integrity="sha512-e+7khtwPXnlvjbSjbxVllU8uzgqxAQhYZ1II5AyKC8G/IGlMsYo+YaUUea4Dnfv6adjq7+dOMPXFKOPTPfHJAQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="{{ site.baseurl }}/assets/js/mediumish.js?v=0"></script>
+{% if site.lazyimages == "enabled" %}
+<script src="https://cos.ezradio.net/ajax/libs/lazyload/2.0.3/lazyload-min.js" integrity="sha512-AsI20ZcrzATYNk6jHw9XywNXt2fqEX03x4hArLWhRuHTYdXFpPUhEuRgt32Akfbj5O4FR5xUxoH9gFWujpzo0w==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+{% endif %}
+<script src="{{ site.baseurl }}/assets/js/ie10-viewport-bug-workaround.js"></script> 
+<script>
+document.getElementById('themeBtn').onclick = ()=>{
+  const html = document.documentElement;
+  const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  html.setAttribute('data-theme', next);
+  localStorage.setItem('theme', next);
+}
+</script>
+<script>
+document.getElementById("amber-sub-bar").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const f = e.currentTarget, msg = f.querySelector("[data-msg]");
+  msg.textContent = "提交中...";
+  const res = await fetch("https://amber.pub/api/newsletter/subscribe/calabozo", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email: f.email.value, website: f.website.value })
+  });
+  const data = await res.json();
+  msg.textContent = res.ok ? data.message : (data.error || "订阅失败");
+  if (res.ok) f.reset();
+});
+</script>
+</body>
+</html>
