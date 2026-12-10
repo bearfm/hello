@@ -1,2 +1,17 @@
-<section class="disqus">
+<!-- CWD 评论系统 -->
+{% if page.comments != false %}
+<section id="cwd-section" style="margin-top:3rem;">
+  <div id="comments"></div>
+  <script src="http://cos.ezradio.net/ajax/libs/cwd.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      new CWDComments({
+        el: '#comments',
+        apiBaseUrl: 'https://comment.china.com.fo',
+        siteId: '4ji',          // 站点隔离，固定一个值即可
+        theme: 'light',         // 想跟随暗色主题可改成 'dark' 或用 JS 判断
+      }).mount();
+    });
+  </script>
 </section>
+{% endif %}
