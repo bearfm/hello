@@ -1,17 +1,28 @@
 <!-- CWD 评论系统 -->
 {% if page.comments != false %}
 <section id="cwd-section" style="margin-top:3rem;">
+  <button id="cwd-load-btn" onclick="loadCWD()">💬 查看评论 / 发表评论</button>
   <div id="comments"></div>
-  <script src="https://cos.ezradio.net/ajax/libs/cwd.mini.js"></script>
-  <script>
-    document.addEventListener('DOMContentLoaded', function () {
-      new CWDComments({
-        el: '#comments',
-        apiBaseUrl: 'https://dev.6677.eu.cc',
-        siteId: '4ji',          // 站点隔离，固定一个值即可
-        theme: 'light',         // 想跟随暗色主题可改成 'dark' 或用 JS 判断
-      }).mount();
-    });
-  </script>
 </section>
+
+<script>
+function loadCWD() {
+  var btn = document.getElementById('cwd-load-btn');
+  if (btn.getAttribute('data-loaded')) return;
+  btn.setAttribute('data-loaded', '1');
+  btn.textContent = '加载中…';
+
+  var s = document.createElement('script');
+  s.src = 'https://cos.ezradio.net/ajax/libs/cwd.mini.js';
+  s.onload = function() {
+    btn.style.display = 'none';
+    new CWDComments({
+      el: '#comments',
+      apiBaseUrl: 'https://dev.6677.eu.cc',
+      siteId: '4ji',
+    }).mount();
+  };
+  document.body.appendChild(s);
+}
+</script>
 {% endif %}
