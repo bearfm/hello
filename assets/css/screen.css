@@ -1257,11 +1257,11 @@ iframe { max-width: 100%; }
 
 .cwd-btn-primary {
 	color: #fff;
-	background: var(--cwd-primary, #0969da)
+	background: var(--bs-accent)
 }
 
 .cwd-btn-primary:hover:not(:disabled) {
-	background: var(--cwd-primary-hover, #0864ca)
+	background: var(--bs-accent-hover)
 }
 
 .cwd-btn:disabled {
@@ -1326,7 +1326,7 @@ iframe { max-width: 100%; }
 
 .cwd-reply-textarea:focus {
 	outline: none;
-	border-color: var(--cwd-primary, #0969da);
+	border-color: var(--bs-accent);
 	box-shadow: 0 0 0 3px #0969da1a
 }
 
@@ -1413,7 +1413,7 @@ iframe { max-width: 100%; }
 }
 
 .cwd-author-name a:hover {
-	color: var(--cwd-primary, #0969da);
+	color: var(--bs-accent);
 	text-decoration: underline
 }
 
@@ -1475,7 +1475,7 @@ iframe { max-width: 100%; }
 }
 
 .cwd-comment-content a {
-	color: var(--cwd-primary, #0969da);
+	color: var(--bs-accent);
 	text-decoration: none
 }
 
@@ -1600,7 +1600,7 @@ iframe { max-width: 100%; }
 }
 
 .cwd-like-button[data-liked=true] {
-	color: var(--cwd-primary, #0969da)
+	color: var(--bs-logo)
 }
 
 .cwd-like-button[data-loading=true] {
@@ -1669,7 +1669,7 @@ iframe { max-width: 100%; }
 }
 
 .cwd-comment-like-button:hover,.cwd-comment-like-button-liked {
-	color: var(--cwd-primary, #0969da)
+	color: var(--bs-quote-border)
 }
 
 .cwd-comment-like-icon-wrapper {
@@ -1704,7 +1704,7 @@ iframe { max-width: 100%; }
 }
 
 .cwd-action-btn:hover {
-	color: var(--cwd-primary, #0969da)
+	color: var(--bs-accent)
 }
 
 .cwd-replies {
@@ -1725,7 +1725,7 @@ iframe { max-width: 100%; }
 .cwd-error {
 	padding: 20px;
 	text-align: center;
-	color: var(--cwd-error, #cf222e);
+	color: var(--bs-logo);
 	background: var(--cwd-bg-error, #ffebe9);
 	border: 1px solid var(--cwd-border-error, #fd8c73);
 	border-radius: var(--cwd-radius, 6px)
@@ -1736,7 +1736,7 @@ iframe { max-width: 100%; }
 	padding: 4px 12px;
 	font-size: 13px;
 	color: #fff;
-	background: var(--cwd-primary, #0969da);
+	background: var(--bs-accent);
 	border: none;
 	border-radius: 4px;
 	cursor: pointer;
@@ -1744,7 +1744,7 @@ iframe { max-width: 100%; }
 }
 
 .cwd-error-retry:hover {
-	background: var(--cwd-primary-hover, #0864ca)
+	background: var(--bs-accent-hover)
 }
 
 .cwd-empty {
@@ -1812,8 +1812,8 @@ iframe { max-width: 100%; }
 
 .cwd-page-num-active {
 	color: #fff;
-	background: var(--cwd-primary, #0969da);
-	border-color: var(--cwd-primary, #0969da)
+	background: var(--bs-accent);
+	border-color: var(--bs-accent)
 }
 
 .cwd-error-inline {
@@ -1868,7 +1868,7 @@ iframe { max-width: 100%; }
 	padding: 12px;
 	margin: 16px 0;
 	font-size: 14px;
-	color: var(--cwd-primary);
+	color: var(--bs-accent);
 	background: var(--cwd-bg-secondary);
 	border: 1px solid var(--cwd-border);
 	border-radius: var(--cwd-radius);
@@ -2019,7 +2019,7 @@ iframe { max-width: 100%; }
 }
 
 .cwd-btn-text:hover {
-	color: var(--cwd-primary)
+	color: var(--bs-accent)
 }
 
 .cwd-admin-badge.cwd-admin-badge-icon {
