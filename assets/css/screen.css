@@ -512,7 +512,9 @@ span.post-read-more a:hover { color: var(--bs-color); }
 
 .featured-image {
   display: block;
-  margin-block-end: 1.5rem;
+  margin: 0 auto 2rem;
+  padding: 26px 28px 36px;
+  background: url(https://cos.ezradio.net/theme/featured.avif) no-repeat;
 }
 
 /* ---------- 6. 侧栏 / 标签 / 分页 / 分享 / 页脚 ---------- */
