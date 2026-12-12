@@ -42,7 +42,7 @@ image: https://cos.ezradio.net/theme/hiabout.avif?imageSlim
 <div class="sticky-top sticky-top-80">
 <h5>Buy me a token</h5>
 
-<p>如果你觉得我的小站还不错，那么我就厚脸皮求一波打赏。真的，一分也是爱，赠人玫瑰，手有余香，先谢谢您了！</p>
+<p>如果你觉得我的小站还不错，那么我就厚脸皮求一波打赏。</p><p>真的，一分也是爱！赠人玫瑰，手有余香，先谢谢您了！</p>
 
 <a target="_blank" href="https://poor.cn/home" class="btn btn-danger">点这里打赏</a> <a target="_blank" href="https://ezradio.net/" class="btn btn-warning">耳朵的旅行</a>
 
@@ -124,7 +124,7 @@ document.addEventListener('DOMContentLoaded', function () {
 <script>
 (function () {
   // 拆成片段，源码里搜不到完整邮箱
-  var u = "hello", d = "4ji", t = "org";
+  var u = "hello", d = "soft", t = "org";
   var email = u + "@" + d + "." + t;
 
   var btn = document.getElementById("copyEmail");
