@@ -1,28 +1,151 @@
-<!-- CWD 评论系统 -->
 {% if page.comments != false %}
-<section id="cwd-section" style="margin-top:3rem;">
-  <button id="cwd-load-btn" onclick="loadCWD()" class="btn btn-outline-secondary py-3">💬 查看评论 / 发表评论</button>
-  <div id="comments"></div>
+<section id="cwd-section" class="mt-5">
+  <!-- 触发按钮 -->
+  <div id="cwd-load-btn" class="card card-body text-center p-4 shadow-sm" 
+       style="cursor: pointer; background-color: var(--bs-gray-50);" 
+       onclick="loadCWD()">
+    <h5 class="mb-2">💬 评论区</h5>
+    <p class="text-muted small mb-0">点击此处加载评论，参与讨论</p>
+  </div>
+
+  <!-- 加载动画 -->
+  <div id="cwd-loading" class="loading-text justify-content-center py-4" style="display: none;">
+    <span class="loading-text__label">正在加载评论</span>
+    <span class="loading-text__dots">
+      <span class="loading-text__dot"></span>
+      <span class="loading-text__dot"></span>
+      <span class="loading-text__dot"></span>
+    </span>
+  </div>
+
+  <!-- 评论容器 -->
+  <div id="comments" class="mt-3"></div>
 </section>
 
 <script>
+// ===== 从 Jekyll _config.yml 注入配置 =====
+window.CWD_CONFIG = {
+  avatarSource: {{ site.cwd_avatar.source | default: '' | jsonify }},
+  adminEmails: {{ site.cwd_avatar.admin_emails | default: '' | jsonify }}
+};
+
 function loadCWD() {
   var btn = document.getElementById('cwd-load-btn');
+  var loading = document.getElementById('cwd-loading');
+  var commentsEl = document.getElementById('comments');
+  var timeoutId;
+
   if (btn.getAttribute('data-loaded')) return;
   btn.setAttribute('data-loaded', '1');
-  btn.textContent = '加载中…';
+  
+  btn.style.display = 'none';
+  loading.style.display = 'flex';
+
+  // 15秒超时兜底
+  timeoutId = setTimeout(function() {
+    if (loading.style.display !== 'none') {
+      loading.innerHTML = '<span class="text-danger fw-bold">加载超时，请检查网络或刷新重试</span>';
+      loading.style.color = '#dc3545';
+    }
+  }, 15000);
 
   var s = document.createElement('script');
-  s.src = 'https://cos.ezradio.net/ajax/libs/cwd.mini.js';
+  s.src = 'https://cos.ezradio.net/ajax/libs/cwd.js.min.js';
   s.onload = function() {
-    btn.style.display = 'none';
     new CWDComments({
       el: '#comments',
       apiBaseUrl: 'https://dev.6677.eu.cc',
       siteId: '4ji',
     }).mount();
+    
+    var observer = new MutationObserver(function() {
+      if (commentsEl.children.length > 0) {
+        clearTimeout(timeoutId);
+        loading.style.display = 'none';
+        observer.disconnect();
+        // 评论渲染完成后，应用头像源 + 管理员徽章
+        applyAvatarAndBadge();
+      }
+    });
+    observer.observe(commentsEl, { childList: true });
   };
+  
+  s.onerror = function() {
+    clearTimeout(timeoutId);
+    loading.innerHTML = '<span class="text-danger">脚本加载失败，请刷新重试</span>';
+    loading.style.color = '#dc3545';
+  };
+
   document.body.appendChild(s);
+}
+
+// ===== 头像源重写 + 管理员徽章 =====
+function applyAvatarAndBadge() {
+  var config = window.CWD_CONFIG || {};
+  var avatarSource = config.avatarSource || '';
+  var adminEmails = (config.adminEmails || []).map(function(e) { return e.toLowerCase(); });
+  
+  // 头像源重写函数
+  function rewriteAvatar(url) {
+    if (!avatarSource || !url) return url;
+    try {
+      var u = new URL(url);
+      // 如果是数组，取第一个作为主源（降级逻辑在 img.onerror 里处理）
+      var host = Array.isArray(avatarSource) ? avatarSource[0] : avatarSource;
+      u.hostname = host;
+      return u.toString();
+    } catch(e) { return url; }
+  }
+  
+  // 处理所有头像图片
+  var imgs = document.querySelectorAll('#comments img[src*="gravatar"], #comments img[src*="avatar"]');
+  imgs.forEach(function(img) {
+    // 重写头像源
+    var newSrc = rewriteAvatar(img.src);
+    if (newSrc !== img.src) {
+      img.src = newSrc;
+    }
+    
+    // 多源降级（如果配置了数组）
+    if (Array.isArray(avatarSource) && avatarSource.length > 1) {
+      var sources = avatarSource.slice();
+      var currentIdx = 0;
+      img.onerror = function() {
+        currentIdx++;
+        if (currentIdx < sources.length) {
+          try {
+            var u = new URL(img.src);
+            u.hostname = sources[currentIdx];
+            img.src = u.toString();
+          } catch(e) {}
+        }
+      };
+    }
+  });
+  
+  // 管理员徽章叠加
+  if (adminEmails.length > 0) {
+    // 遍历评论项，检查作者邮箱
+    var commentItems = document.querySelectorAll('#comments .cwd-comment-item, #comments [class*="comment"]');
+    commentItems.forEach(function(item) {
+      var authorEl = item.querySelector('.cwd-author, [class*="author"], [data-author]');
+      if (!authorEl) return;
+      
+      var authorName = (authorEl.textContent || authorEl.getAttribute('data-author') || '').trim().toLowerCase();
+      // 如果作者名匹配管理员邮箱（或邮箱前缀）
+      var isAdmin = adminEmails.some(function(email) {
+        return authorName === email || authorName === email.split('@')[0];
+      });
+      
+      if (isAdmin && !item.querySelector('.cwd-admin-badge')) {
+        var badge = document.createElement('span');
+        badge.className = 'cwd-admin-badge';
+        badge.textContent = '管理员';
+        badge.title = '本站管理员';
+        authorEl.appendChild(badge);
+      }
+    });
+  }
 }
 </script>
 {% endif %}

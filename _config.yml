@@ -55,6 +55,16 @@ paginate_path: /page:num/
 # Other
 markdown: kramdown
 
+# Comment
+cwd_avatar:
+  source:
+    - cravatar.cn
+    - weavatar.com
+    - sdn.geekzu.org
+  admin_emails:
+    - hello@soft.org
+    - hello@4ji.org
+
 kramdown:
   input: GFM
   syntax_highlighter_opts:
