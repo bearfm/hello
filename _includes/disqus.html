@@ -34,6 +34,7 @@ function loadCWD() {
   var loading = document.getElementById('cwd-loading');
   var commentsEl = document.getElementById('comments');
   var timeoutId;
+  var isLoaded = false; // 状态锁，防止重复处理
 
   if (btn.getAttribute('data-loaded')) return;
   btn.setAttribute('data-loaded', '1');
@@ -41,25 +42,33 @@ function loadCWD() {
   btn.style.display = 'none';
   loading.style.display = 'flex';
 
-  // 15秒超时兜底
+  // 20秒超时兜底（延长至20秒，给国内网络更多缓冲）
   timeoutId = setTimeout(function() {
-    if (loading.style.display !== 'none') {
+    // 只有当 isLoaded 为 false 时才判定为失败
+    if (!isLoaded) {
       loading.innerHTML = '<span class="text-danger fw-bold">加载超时，请检查网络或刷新重试</span>';
       loading.style.color = '#dc3545';
     }
-  }, 15000);
+  }, 20000);
 
   var s = document.createElement('script');
   s.src = 'https://cos.ezradio.net/ajax/libs/cwd.js.min.js';
   s.onload = function() {
     new CWDComments({
       el: '#comments',
-      apiBaseUrl: 'https://dev.6677.eu.cc',
+      apiBaseUrl: 'https://dev.6677.eu.cc'',
       siteId: '4ji',
     }).mount();
     
+    // 精准监听：等待评论框或评论项真正出现
     var observer = new MutationObserver(function() {
-      if (commentsEl.children.length > 0) {
+      // 检查是否有实际内容：输入框、评论项、或任何非空子元素
+      var hasInput = commentsEl.querySelector('textarea, input[type="text"]');
+      var hasComment = commentsEl.querySelector('.cwd-comment-item, [class*="comment"]');
+      
+      // 只要找到输入框或评论项，就认为加载完成
+      if (hasInput || hasComment) {
+        isLoaded = true;
         clearTimeout(timeoutId);
         loading.style.display = 'none';
         observer.disconnect();
@@ -67,13 +76,17 @@ function loadCWD() {
         applyAvatarAndBadge();
       }
     });
-    observer.observe(commentsEl, { childList: true });
+    
+    // 监听子树变化，确保能捕获到深层嵌套的评论元素
+    observer.observe(commentsEl, { childList: true, subtree: true });
   };
   
   s.onerror = function() {
-    clearTimeout(timeoutId);
-    loading.innerHTML = '<span class="text-danger">脚本加载失败，请刷新重试</span>';
-    loading.style.color = '#dc3545';
+    if (!isLoaded) {
+      clearTimeout(timeoutId);
+      loading.innerHTML = '<span class="text-danger">脚本加载失败，请刷新重试</span>';
+      loading.style.color = '#dc3545';
+    }
   };
 
   document.body.appendChild(s);
@@ -90,7 +103,6 @@ function applyAvatarAndBadge() {
     if (!avatarSource || !url) return url;
     try {
       var u = new URL(url);
-      // 如果是数组，取第一个作为主源（降级逻辑在 img.onerror 里处理）
       var host = Array.isArray(avatarSource) ? avatarSource[0] : avatarSource;
       u.hostname = host;
       return u.toString();
@@ -100,13 +112,12 @@ function applyAvatarAndBadge() {
   // 处理所有头像图片
   var imgs = document.querySelectorAll('#comments img[src*="gravatar"], #comments img[src*="avatar"]');
   imgs.forEach(function(img) {
-    // 重写头像源
     var newSrc = rewriteAvatar(img.src);
     if (newSrc !== img.src) {
       img.src = newSrc;
     }
     
-    // 多源降级（如果配置了数组）
+    // 多源降级
     if (Array.isArray(avatarSource) && avatarSource.length > 1) {
       var sources = avatarSource.slice();
       var currentIdx = 0;
@@ -125,14 +136,12 @@ function applyAvatarAndBadge() {
   
   // 管理员徽章叠加
   if (adminEmails.length > 0) {
-    // 遍历评论项，检查作者邮箱
     var commentItems = document.querySelectorAll('#comments .cwd-comment-item, #comments [class*="comment"]');
     commentItems.forEach(function(item) {
       var authorEl = item.querySelector('.cwd-author, [class*="author"], [data-author]');
       if (!authorEl) return;
       
       var authorName = (authorEl.textContent || authorEl.getAttribute('data-author') || '').trim().toLowerCase();
-      // 如果作者名匹配管理员邮箱（或邮箱前缀）
       var isAdmin = adminEmails.some(function(email) {
         return authorName === email || authorName === email.split('@')[0];
       });
