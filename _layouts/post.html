@@ -48,11 +48,13 @@ post_class: post-template
             <!-- Post Featured Image -->
             {% if page.image %}
 
-            {% if site.lazyimages == "enabled" %}
-            <img class="featured-image img-fluid lazyimg" src="https://cos.ezradio.net/theme/a.png" data-src="{% if page.image contains "://" %}{{ page.image }}{% else %}{{ site.baseurl }}/{{ page.image }}{% endif %}" alt="{{ page.title }}">
-            {% else %}
-            <img class="featured-image img-fluid" src="{% if page.image contains "://" %}{{ page.image }}{% else %}{{ site.baseurl }}/{{ page.image }}{% endif %}&imageMogr2/crop/760x380/gravity/center" alt="{{ page.title }}">
-            {% endif %}
+            <figure class="cover-tape">
+                {% if site.lazyimages == "enabled" %}
+                <img class="featured-image img-fluid lazyimg" src="https://cos.ezradio.net/theme/a.png" data-src="{% if page.image contains "://" %}{{ page.image }}{% else %}{{ site.baseurl }}/{{ page.image }}{% endif %}" alt="{{ page.title }}">
+                {% else %}
+                <img class="featured-image img-fluid" src="{% if page.image contains "://" %}{{ page.image }}{% else %}{{ site.baseurl }}/{{ page.image }}{% endif %}&imageMogr2/crop/1200x600/gravity/center" alt="{{ page.title }}">
+                {% endif %}
+            </figure>
 
             {% endif %}
             <!-- End Featured Image -->

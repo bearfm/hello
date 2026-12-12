@@ -510,11 +510,49 @@ span.post-read-more a:hover { color: var(--bs-color); }
   }
 }
 
-.featured-image {
+.cover-tape {
+  position: relative;
+  width: 100%;
+  max-width: 760px;
+  margin: 2rem auto 2.8rem;
+  padding: 10px;
+  background: #FAF8F5;
+  border: 1px solid rgba(120, 115, 109, 0.18);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05);
+}
+
+.cover-tape .featured-image {
+  width: 100%;
+  aspect-ratio: 2 / 1;
+  max-height: 380px;
+  object-fit: cover;
+  margin: 0;
+  border-radius: 2px;
   display: block;
-  margin: 0 auto 2rem;
-  padding: 26px 28px 36px;
-  background: url(https://cos.ezradio.net/theme/featured.avif) no-repeat;
+}
+
+.cover-tape::before,
+.cover-tape::after {
+  content: "";
+  position: absolute;
+  top: -10px;
+  width: 76px;
+  height: 22px;
+  background-color: rgba(216, 206, 190, 0.55);
+  border-left: 1px dashed rgba(120, 115, 109, 0.25);
+  border-right: 1px dashed rgba(120, 115, 109, 0.25);
+  backdrop-filter: blur(1px);
+  pointer-events: none;
+}
+
+.cover-tape::before {
+  left: 24px;
+  transform: rotate(-12deg);
+}
+
+.cover-tape::after {
+  right: 24px;
+  transform: rotate(10deg);
 }
 
 /* ---------- 6. 侧栏 / 标签 / 分页 / 分享 / 页脚 ---------- */
