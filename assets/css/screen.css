@@ -2267,6 +2267,31 @@ iframe { max-width: 100%; }
 }
 .spoiler:hover::after { opacity: 1; }
 
+.now-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 1.25rem;
+}
+
+.now-date {
+  flex-shrink: 0;
+  width: 125px;
+}
+
+.now-content {
+  flex: 1;
+  line-height: 1.75;
+  padding-top: 2px;
+}
+
+@media (max-width: 576px) {
+  .now-item {
+    flex-direction: column;
+    gap: 6px;
+  }
+}
+
 /* 深色模式补充修正 */
 :root[data-theme="dark"] #themeBtn {
   --bs-btn-color: #dee2e6;
