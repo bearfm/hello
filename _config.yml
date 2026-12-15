@@ -67,9 +67,9 @@ lazyimages: "disabled"
 # Comment
 cwd_avatar:
   source:
-    - cravatar.cn
     - weavatar.com
     - sdn.geekzu.org
+    - cdn.sep.cc
   admin_emails:
     - hello@soft.org
     - hello@4ji.org
