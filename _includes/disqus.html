@@ -1,7 +1,7 @@
 {% if page.comments != false %}
 <section id="cwd-section" class="mt-5">
   <!-- 触发按钮 -->
-  <div id="cwd-load-btn" class="card card-body text-center p-4 shadow-sm"
+  <div id="cwd-load-btn" class="card card-body text-center shadow-sm"
        style="cursor: pointer; background-color: var(--bs-gray-50);"
        onclick="loadCWD()">
     <p class="text-muted small mb-0">💬 点击加载评论，参与讨论</p>
@@ -169,7 +169,7 @@ function loadCWD() {
   }, 20000);
 
   var s = document.createElement('script');
-  s.src = 'https://cos.crradio.net/ajax/libs/cwd.js.min.js';
+  s.src = 'https://cos.ezradio.net/ajax/libs/cwd.js.min.js';
   s.onload = function() {
     new CWDComments({
       el: '#comments',
