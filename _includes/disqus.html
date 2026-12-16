@@ -21,30 +21,6 @@
   <div id="comments" class="mt-3"></div>
 </section>
 
-<!-- 管理员徽章样式 -->
-<style>
-.cwd-admin-badge {
-  position: absolute;
-  top: -6px;
-  left: -6px;
-  z-index: 10;
-  padding: 2px 8px;
-  font-size: 11px;
-  font-weight: 600;
-  line-height: 1.4;
-  color: #fff;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  border-radius: 10px;
-  box-shadow: 0 2px 6px rgba(102, 126, 234, 0.4);
-  letter-spacing: 0.5px;
-  white-space: nowrap;
-  pointer-events: none;
-}
-.cwd-comment-item {
-  position: relative;
-}
-</style>
-
 <script>
 // ===== 从 Jekyll _config.yml 注入配置 =====
 window.CWD_CONFIG = {
@@ -193,11 +169,11 @@ function loadCWD() {
   }, 20000);
 
   var s = document.createElement('script');
-  s.src = '/assets/js/cwd.js';
+  s.src = 'https://cos.crradio.net/ajax/libs/cwd.js.min.js';
   s.onload = function() {
     new CWDComments({
       el: '#comments',
-      apiBaseUrl: 'https://cwd-api.aapp.workers.dev',
+      apiBaseUrl: 'https://ping.955944.xyz',
       siteId: '4ji',
     }).mount();
 
