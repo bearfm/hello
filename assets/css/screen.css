@@ -1,15 +1,3 @@
-/* ===================================================================
-   站点主题样式 —— 精简优化版
-   1. 主题变量
-   2. 基础与排版
-   3. 布局 / 导航 / Logo
-   4. 文章卡片列表
-   5. 文章正文与图片网格
-   6. 侧栏 / 标签 / 分页 / 分享 / 页脚
-   7. 订阅条 / 作者页 / 搜索
-   8. 特效 / 深色模式修补
-   =================================================================== */
-
 /* ---------- 1. 主题变量 ---------- */
 :root[data-theme="light"] {
   --bs-background: #fafafa;
@@ -48,6 +36,13 @@
 body {
   background-color: var(--bs-background);
   color: var(--bs-color);
+}
+
+/* 全局盒模型：统一尺寸计算，不重置站点元素的默认间距 */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
 
 /* ---------- 2. 基础与排版 ---------- */
@@ -879,8 +874,7 @@ iframe { max-width: 100%; }
 }
 
 /* ---------- 8. 评论框 ---------- */
-.cwd-comments-container,
-[data-theme=light] {
+[data-theme="light"] {
 	--cwd-primary: #0969da;
 	--cwd-primary-hover: #0864ca;
 	--cwd-text: #24292f;
@@ -919,8 +913,8 @@ iframe { max-width: 100%; }
 	--cwd-border-error: #f85149
 }
 
-* {
-	box-sizing: border-box;
+.cwd-container,
+.cwd-container * {
 	margin: 0;
 	padding: 0
 }
@@ -1080,7 +1074,7 @@ iframe { max-width: 100%; }
 .cwd-form-field input:focus,.cwd-form-field textarea:focus {
 	outline: none;
 	border-color: var(--cwd-primary, #0969da);
-	box-shadow: 0 0 0 3px #0969da1a
+	box-shadow: 0 0 0 3px rgba(9, 105, 218, .10)
 }
 
 .cwd-form-field input:disabled,.cwd-form-field textarea:disabled {
@@ -1367,7 +1361,7 @@ iframe { max-width: 100%; }
 .cwd-reply-textarea:focus {
 	outline: none;
 	border-color: var(--bs-accent);
-	box-shadow: 0 0 0 3px #0969da1a
+	box-shadow: 0 0 0 3px color-mix(in srgb, var(--cwd-primary) 12%, transparent)
 }
 
 .cwd-reply-actions {
@@ -1393,6 +1387,7 @@ iframe { max-width: 100%; }
 
 .cwd-comment-item {
 	display: flex;
+	position: relative;
 	gap: 12px;
 	padding: 20px 0;
 	border-bottom: 1px solid var(--cwd-border-light, #eaeef2)
@@ -1461,15 +1456,6 @@ iframe { max-width: 100%; }
 	display: inline-flex;
 	flex-wrap: wrap;
 	align-items: center
-}
-
-.cwd-admin-badge {
-	background: #db850d;
-	color: #fff;
-	border-radius: 3px;
-	padding: 1px 4px;
-	font-size: 12px;
-	margin: 0 4px
 }
 
 .cwd-pin-badge {
@@ -1628,9 +1614,7 @@ iframe { max-width: 100%; }
 	gap: 6px;
 	padding: 4px 10px;
 	border-radius: 999px;
-	border: 1px solid var(--cwd-border-light, #eaeef2);
 	border: none;
-	background: var(--cwd-bg-secondary, #f6f8fa);
 	background: none;
 	color: var(--cwd-text-secondary, #6e7781);
 	cursor: pointer;
@@ -1697,9 +1681,7 @@ iframe { max-width: 100%; }
 .cwd-comment-like-button {
 	display: inline-flex;
 	align-items: center;
-	border: 1px solid var(--cwd-border-light, #eaeef2);
 	border: 1px solid transparent;
-	background: var(--cwd-bg-secondary, #f6f8fa);
 	background: none;
 	color: var(--cwd-text-secondary, #6e7781);
 	cursor: pointer;
@@ -2162,12 +2144,12 @@ iframe { max-width: 100%; }
 }
 
 /* ===== 头像悬停放大 ===== */
-#comments img {
+.cwd-comment-avatar img {
   border-radius: 50%;
   transition: transform .3s ease, box-shadow .3s ease;
   cursor: pointer;
 }
-#comments img:hover {
+.cwd-comment-avatar img:hover {
   transform: scale(1.8);
   box-shadow: 0 4px 20px rgba(0,0,0,.3);
   position: relative;
@@ -2177,23 +2159,26 @@ iframe { max-width: 100%; }
 /* ===== 管理员徽章 ===== */
 .cwd-admin-badge {
   position: absolute;
-  top: -6px;
-  left: -6px;
+  margin-block-start: 25px;
+  margin-inline-start: 25px;
   z-index: 10;
-  padding: 2px 8px;
   font-size: 11px;
-  font-weight: 600;
   line-height: 1.4;
   color: #fff;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--bs-logo);
   border-radius: 10px;
-  box-shadow: 0 2px 6px rgba(102, 126, 234, 0.4);
-  letter-spacing: 0.5px;
   white-space: nowrap;
 }
-/* 让评论项成为定位上下文 */
-.cwd-comment-item {
-  position: relative;
+.cwd-comment-reply .cwd-admin-badge {
+  margin-block-start: 20px;
+  margin-inline-start: 20px;
+  z-index: 10;
+  font-size: 9px;
+  line-height: 1.4;
+  color: #fff;
+  background: var(--bs-logo);
+  border-radius: 10px;
+  white-space: nowrap;
 }
 @keyframes badge-pulse { 0%,100%{opacity:1;} 50%{opacity:.7;} }
 
