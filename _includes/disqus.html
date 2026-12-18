@@ -1,13 +1,11 @@
 {% if page.comments != false %}
 <section id="cwd-section" class="mt-5">
-  <!-- 触发按钮 -->
-  <div id="cwd-load-btn" class="card card-body text-center shadow-sm"
-       style="cursor: pointer; background-color: var(--bs-gray-50);"
-       onclick="loadCWD()">
+  <!-- 1. 触发按钮 -->
+  <div id="cwd-load-btn" class="card card-body text-center shadow-sm"  style="cursor: pointer; background-color: var(--bs-gray-50);" onclick="loadCWD()">
     <p class="text-muted small mb-0">💬 点击加载评论，参与讨论</p>
   </div>
 
-  <!-- 加载动画 -->
+  <!-- 2. 加载动画（初始隐藏） -->
   <div id="cwd-loading" class="loading-text justify-content-center py-4" style="display: none;">
     <span class="loading-text__label">正在加载评论</span>
     <span class="loading-text__dots">
@@ -17,281 +15,69 @@
     </span>
   </div>
 
-  <!-- 评论容器 -->
+  <!-- 3. 评论容器 -->
   <div id="comments" class="mt-3"></div>
 </section>
 
 <script>
-// ===== 从 Jekyll _config.yml 注入配置 =====
-window.CWD_CONFIG = {
-  avatarSource: {{ site.cwd_avatar.source | default: '' | jsonify }},
-  adminEmails: {{ site.cwd_avatar.admin_emails | default: '' | jsonify }},
-  adminHashes: {{ site.cwd_avatar.admin_hashes | default: '' | jsonify }}
-};
-
-// ===== MD5（用于把邮箱转成 Gravatar hash）=====
-var md5 = (function() {
-  function safeAdd(x, y) {
-    var lsw = (x & 0xFFFF) + (y & 0xFFFF);
-    var msw = (x >> 16) + (y >> 16) + (lsw >> 16);
-    return (msw << 16) | (lsw & 0xFFFF);
-  }
-  function bitRotateLeft(num, cnt) {
-    return (num << cnt) | (num >>> (32 - cnt));
-  }
-  function md5cmn(q, a, b, x, s, t) {
-    return safeAdd(bitRotateLeft(safeAdd(safeAdd(a, q), safeAdd(x, t)), s), b);
-  }
-  function md5ff(a, b, c, d, x, s, t) { return md5cmn((b & c) | (~b & d), a, b, x, s, t); }
-  function md5gg(a, b, c, d, x, s, t) { return md5cmn((b & d) | (c & ~d), a, b, x, s, t); }
-  function md5hh(a, b, c, d, x, s, t) { return md5cmn(b ^ c ^ d, a, b, x, s, t); }
-  function md5ii(a, b, c, d, x, s, t) { return md5cmn(c ^ (b | ~d), a, b, x, s, t); }
-
-  function binlMD5(x, len) {
-    x[len >> 5] |= 0x80 << (len % 32);
-    x[(((len + 64) >>> 9) << 4) + 14] = len;
-    var i, olda, oldb, oldc, oldd;
-    var a = 1732584193, b = -271733879, c = -1732584194, d = 271733878;
-    for (i = 0; i < x.length; i += 16) {
-      olda = a; oldb = b; oldc = c; oldd = d;
-      a = md5ff(a, b, c, d, x[i], 7, -680876936);
-      d = md5ff(d, a, b, c, x[i+1], 12, -389564586);
-      c = md5ff(c, d, a, b, x[i+2], 17, 606105819);
-      b = md5ff(b, c, d, a, x[i+3], 22, -1044525330);
-      a = md5ff(a, b, c, d, x[i+4], 7, -176418897);
-      d = md5ff(d, a, b, c, x[i+5], 12, 1200080426);
-      c = md5ff(c, d, a, b, x[i+6], 17, -1473231341);
-      b = md5ff(b, c, d, a, x[i+7], 22, -45705983);
-      a = md5ff(a, b, c, d, x[i+8], 7, 1770035416);
-      d = md5ff(d, a, b, c, x[i+9], 12, -1958414417);
-      c = md5ff(c, d, a, b, x[i+10], 17, -42063);
-      b = md5ff(b, c, d, a, x[i+11], 22, -1990404162);
-      a = md5ff(a, b, c, d, x[i+12], 7, 1804603682);
-      d = md5ff(d, a, b, c, x[i+13], 12, -40341101);
-      c = md5ff(c, d, a, b, x[i+14], 17, -1502002290);
-      b = md5ff(b, c, d, a, x[i+15], 22, 1236535329);
-      a = md5gg(a, b, c, d, x[i+1], 5, -165796510);
-      d = md5gg(d, a, b, c, x[i+6], 9, -1069501632);
-      c = md5gg(c, d, a, b, x[i+11], 14, 643717713);
-      b = md5gg(b, c, d, a, x[i], 20, -373897302);
-      a = md5gg(a, b, c, d, x[i+5], 5, -701558691);
-      d = md5gg(d, a, b, c, x[i+10], 9, 38016083);
-      c = md5gg(c, d, a, b, x[i+15], 14, -660478335);
-      b = md5gg(b, c, d, a, x[i+4], 20, -405537848);
-      a = md5gg(a, b, c, d, x[i+9], 5, 568446438);
-      d = md5gg(d, a, b, c, x[i+14], 9, -1019803690);
-      c = md5gg(c, d, a, b, x[i+3], 14, -187363961);
-      b = md5gg(b, c, d, a, x[i+8], 20, 1163531501);
-      a = md5gg(a, b, c, d, x[i+13], 5, -1444681467);
-      d = md5gg(d, a, b, c, x[i+2], 9, -51403784);
-      c = md5gg(c, d, a, b, x[i+7], 14, 1735328473);
-      b = md5gg(b, c, d, a, x[i+12], 20, -1926607734);
-      a = md5hh(a, b, c, d, x[i+5], 4, -378558);
-      d = md5hh(d, a, b, c, x[i+8], 11, -2022574463);
-      c = md5hh(c, d, a, b, x[i+11], 16, 1839030562);
-      b = md5hh(b, c, d, a, x[i+14], 23, -35309556);
-      a = md5hh(a, b, c, d, x[i+1], 4, -1530992060);
-      d = md5hh(d, a, b, c, x[i+4], 11, 1272893353);
-      c = md5hh(c, d, a, b, x[i+7], 16, -155497632);
-      b = md5hh(b, c, d, a, x[i+10], 23, -1094730640);
-      a = md5hh(a, b, c, d, x[i+13], 4, 681279174);
-      d = md5hh(d, a, b, c, x[i], 11, -358537222);
-      c = md5hh(c, d, a, b, x[i+3], 16, -722521979);
-      b = md5hh(b, c, d, a, x[i+6], 23, 76029189);
-      a = md5hh(a, b, c, d, x[i+9], 4, -640364487);
-      d = md5hh(d, a, b, c, x[i+12], 11, -421815835);
-      c = md5hh(c, d, a, b, x[i+15], 16, 530742520);
-      b = md5hh(b, c, d, a, x[i+2], 23, -995338651);
-      a = md5ii(a, b, c, d, x[i], 6, -198630844);
-      d = md5ii(d, a, b, c, x[i+7], 10, 1126891415);
-      c = md5ii(c, d, a, b, x[i+14], 15, -1416354905);
-      b = md5ii(b, c, d, a, x[i+5], 21, -57434055);
-      a = md5ii(a, b, c, d, x[i+12], 6, 1700485571);
-      d = md5ii(d, a, b, c, x[i+3], 10, -1894986606);
-      c = md5ii(c, d, a, b, x[i+10], 15, -1051523);
-      b = md5ii(b, c, d, a, x[i+1], 21, -2054922799);
-      a = md5ii(a, b, c, d, x[i+8], 6, 1873313359);
-      d = md5ii(d, a, b, c, x[i+15], 10, -30611744);
-      c = md5ii(c, d, a, b, x[i+6], 15, -1560198380);
-      b = md5ii(b, c, d, a, x[i+13], 21, 1309151649);
-      a = md5ii(a, b, c, d, x[i+4], 6, -145523070);
-      d = md5ii(d, a, b, c, x[i+11], 10, -1120210379);
-      c = md5ii(c, d, a, b, x[i+2], 15, 718787259);
-      b = md5ii(b, c, d, a, x[i+9], 21, -343485551);
-      a = safeAdd(a, olda); b = safeAdd(b, oldb);
-      c = safeAdd(c, oldc); d = safeAdd(d, oldd);
-    }
-    return [a, b, c, d];
-  }
-
-  function rstrMD5(s) {
-    var i;
-    var x = [];
-    for (i = 0; i < s.length; i++) {
-      x[i >> 2] |= (s.charCodeAt(i) & 0xFF) << ((i % 4) * 8);
-    }
-    var binl = binlMD5(x, s.length * 8);
-    var hex = '';
-    for (i = 0; i < 4; i++) {
-      for (var j = 0; j < 4; j++) {
-        hex += ((binl[i] >> (j * 8 + 4)) & 0x0F).toString(16);
-        hex += ((binl[i] >> (j * 8)) & 0x0F).toString(16);
-      }
-    }
-    return hex;
-  }
-
-  return function(s) {
-    return rstrMD5(unescape(encodeURIComponent(s)));
-  };
-})();
-
-// ===== 加载评论 =====
 function loadCWD() {
   var btn = document.getElementById('cwd-load-btn');
   var loading = document.getElementById('cwd-loading');
   var commentsEl = document.getElementById('comments');
   var timeoutId;
-  var isLoaded = false;
 
+  // 防止重复点击
   if (btn.getAttribute('data-loaded')) return;
   btn.setAttribute('data-loaded', '1');
-
+  
+  // 隐藏按钮，显示加载动画
   btn.style.display = 'none';
   loading.style.display = 'flex';
 
-  // 20秒超时兜底
+  // 启动 15 秒超时兜底
   timeoutId = setTimeout(function() {
-    if (!isLoaded) {
+    // 如果 15 秒后动画还在显示，说明加载失败或卡住了
+    if (loading.style.display !== 'none') {
       loading.innerHTML = '<span class="text-danger fw-bold">加载超时，请检查网络或刷新重试</span>';
-      loading.style.color = '#dc3545';
+      loading.style.color = '#dc3545'; // Bootstrap 危险色
     }
-  }, 20000);
+  }, 15000);
 
+  // 动态加载 cwd.js
   var s = document.createElement('script');
   s.src = 'https://cos.ezradio.net/ajax/libs/cwd.js.min.js';
   s.onload = function() {
+    // 组件挂载
     new CWDComments({
       el: '#comments',
       apiBaseUrl: 'https://ping.955944.xyz',
       siteId: '4ji',
     }).mount();
-
-    // 持续监听：每次 DOM 变动都尝试处理头像和徽章
-    var observer = new MutationObserver(function() {
-      // 检查是否有实际内容
-      var hasInput = commentsEl.querySelector('textarea, input[type="text"]');
-      var hasComment = commentsEl.querySelector('.cwd-comment-item, [class*="comment"]');
-
-      if ((hasInput || hasComment) && !isLoaded) {
-        isLoaded = true;
+    
+    // 监听 #comments 容器，一旦组件渲染出内容就隐藏动画
+    var observer = new MutationObserver(function(mutations) {
+      if (commentsEl.children.length > 0) {
+        // 成功加载，清除超时定时器
         clearTimeout(timeoutId);
+        // 隐藏动画
         loading.style.display = 'none';
+        // 停止监听
+        observer.disconnect();
       }
-
-      // 每次 DOM 变动都重跑头像+徽章处理
-      applyAvatarAndBadge();
     });
-
-    // 监听子树变化，不 disconnect，确保翻页新头像也能处理
-    observer.observe(commentsEl, { childList: true, subtree: true });
+    
+    // 监听子节点变化
+    observer.observe(commentsEl, { childList: true });
   };
-
+  
+  // 处理脚本加载失败的情况
   s.onerror = function() {
-    if (!isLoaded) {
-      clearTimeout(timeoutId);
-      loading.innerHTML = '<span class="text-danger">脚本加载失败，请刷新重试</span>';
-      loading.style.color = '#dc3545';
-    }
+    clearTimeout(timeoutId);
+    loading.innerHTML = '<span class="text-danger">脚本加载失败，请刷新重试</span>';
+    loading.style.color = '#dc3545';
   };
 
   document.body.appendChild(s);
-}
-
-// ===== 头像源重写 + 管理员徽章 =====
-function applyAvatarAndBadge() {
-  var config = window.CWD_CONFIG || {};
-  var avatarSource = config.avatarSource || '';
-  var adminEmails = (config.adminEmails || []).map(function(e) { return e.toLowerCase(); });
-
-  // 计算管理员邮箱对应的 MD5 hash
-  var adminHashes = [];
-  if (Array.isArray(config.adminHashes) && config.adminHashes.length > 0) {
-    adminHashes = config.adminHashes.map(function(h) { return h.toLowerCase(); });
-  } else if (adminEmails.length > 0) {
-    adminHashes = adminEmails.map(function(email) {
-      return md5(email.trim());
-    });
-  }
-
-  // 1. 头像源重写
-  function rewriteAvatar(url) {
-    if (!avatarSource || !url) return url;
-    try {
-      var u = new URL(url);
-      var host = Array.isArray(avatarSource) ? avatarSource[0] : avatarSource;
-      u.hostname = host;
-      return u.toString();
-    } catch(e) { return url; }
-  }
-
-  // 处理所有头像图片（幂等：已处理过的跳过）
-  var imgs = document.querySelectorAll('#comments img');
-  imgs.forEach(function(img) {
-    // 标记已处理，避免重复
-    if (img.getAttribute('data-cwd-avatar')) return;
-    img.setAttribute('data-cwd-avatar', '1');
-
-    var originalSrc = img.src;
-    var newSrc = rewriteAvatar(originalSrc);
-
-    if (newSrc !== originalSrc) {
-      img.src = newSrc;
-    }
-
-    // 多源降级
-    if (Array.isArray(avatarSource) && avatarSource.length > 1) {
-      var sources = avatarSource.slice();
-      var currentIdx = 0;
-      img.onerror = function() {
-        currentIdx++;
-        if (currentIdx < sources.length) {
-          try {
-            var u = new URL(img.src);
-            u.hostname = sources[currentIdx];
-            img.src = u.toString();
-          } catch(e) {}
-        }
-      };
-    }
-  });
-
-  // 2. 管理员徽章（插到 .cwd-comment-item 最前面，脱离头像容器）
-  if (adminHashes.length > 0) {
-    var allImgs = document.querySelectorAll('#comments img');
-    allImgs.forEach(function(img) {
-      // 从头像 src 提取 32 位 MD5 hash
-      var m = img.src.match(/([a-f0-9]{32})/i);
-      if (!m) return;
-      var hash = m[1].toLowerCase();
-      if (adminHashes.indexOf(hash) === -1) return;
-
-      // 找到评论项容器
-      var item = img.closest('.cwd-comment-item') || img.parentElement;
-      if (!item) return;
-
-      // 幂等：已经有徽章就跳过
-      if (item.querySelector(':scope > .cwd-admin-badge')) return;
-
-      var badge = document.createElement('span');
-      badge.className = 'cwd-admin-badge';
-      badge.textContent = '管';
-      badge.title = '本站管理员';
-
-      // 关键：插到 item 的最前面（头像容器之外）
-      item.insertBefore(badge, item.firstChild);
-    });
-  }
 }
 </script>
 {% endif %}
