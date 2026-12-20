@@ -176,11 +176,11 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!bar) return;
     // 检查访问者之前是否关闭过订阅栏
     if (localStorage.getItem("amber_sub_bar_closed") === "1") {
-        bar.style.display = "none";
+        bar.classList.add("user-closed");
     }
     // 关闭订阅栏
     closeBtn?.addEventListener("click", () => {
-        bar.style.display = "none";
+        bar.classList.add("user-closed");
         localStorage.setItem("amber_sub_bar_closed", "1");
     });
     // 邮件订阅

@@ -763,6 +763,10 @@ iframe { max-width: 100%; }
     color: var(--bs-link-hover);
 }
 
+.alertbar.user-closed {
+    display: none !important;
+}
+
 .form-control::placeholder { color: var(--bs-color-secondary); }
 
 .authorpage h1 { font-weight: 700; font-size: 30px; }
