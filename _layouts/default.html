@@ -12,7 +12,7 @@ document.documentElement.setAttribute('data-theme', t);
 <title>{{ page.title }} | {{site.name}}（4ji.org）</title>
 {% seo %}
 <link rel="stylesheet" href="https://cos.ezradio.net/ajax/libs/bootstrap/5.3.9/css/bootstrap.min.css" integrity="sha512-ZuV2yPmu5OcwTgfUHURSM2QYEMPA9UIPpMr/U9gJEdRB+1VcCJaUc/GJrO9WwZVNR3JB7mgzkRtRwor+BcaPAA==" crossorigin="anonymous" referrerpolicy="no-referrer">
-<link href="{{ site.baseurl }}/assets/css/screen.css?v=1.1.5" rel="stylesheet">
+<link href="{{ site.baseurl }}/assets/css/screen.css?v=1.1.6" rel="stylesheet">
 <link href="{{ site.baseurl }}/assets/css/main.css" rel="stylesheet">
 <link rel="stylesheet" href="https://fonts.googleapis.cn/css2?family=LXGW+WenKai+Mono+TC&family=Mochiy+Pop+P+One&family=Noto+Serif+SC:wght@200..900&display=swap">
 <link rel="stylesheet" href="https://cos.ezradio.net/ajax/libs/font-awesome/7.3.1/css/all.css" crossorigin="anonymous" referrerpolicy="no-referrer">
@@ -93,7 +93,8 @@ document.documentElement.setAttribute('data-theme', t);
 {{ content }}
  
 <div class="alertbar">
-	<div class="container text-center">
+	<button type="button" class="alertbar-close" aria-label="关闭订阅栏" title="关闭">×</button>
+    <div class="container text-center">
 		<span><img src="{{ site.baseurl }}/{{ site.logo }}" alt="{{site.title}}" style="width: 24px;"> &nbsp; 别错过我们的任何故事，订阅我们的新闻简报</span>
         <form id="amber-sub-bar" class="wj-contact-form validate" target="_blank" novalidate>
              <div class="mc-field-group">
@@ -141,7 +142,7 @@ document.documentElement.setAttribute('data-theme', t);
                 Copyright © {{ site.time | date: "%Y" }} {{ site.name }}(4ji.org) <a target="_blank" href="{{ site.baseurl }}/feed.xml"><i class="fa-solid fa-square-rss"></i></a>
             </div>
             <div class="col-md-6 col-sm-6 text-center text-lg-end">    
-                Powered by <a target="_blank" href="{{ site.baseurl }}/go-links/jekyll/"><i class="fa-solid fa-vial"></i>Jekyll</a> / <a target="_blank" href="{{ site.baseurl }}/go-links/cloudflare/"><i class="fa-brands fa-cloudflare"></i>CloudFlare</a> / <a target="_blank" href="{{ site.baseurl }}/go-links/mediumish/"><i class="fa-brands fa-github"></i>Mediumish</a>.
+                Powered by <a target="_blank" href="{{ site.baseurl }}/go-links/jekyll/"><i class="fa-solid fa-vial"></i></a> / <a target="_blank" href="{{ site.baseurl }}/go-links/cloudflare/"><i class="fa-brands fa-cloudflare"></i></a> / <a target="_blank" href="{{ site.baseurl }}/go-links/mediumish/"><i class="fa-brands fa-github"></i></a>.
             </div>
         </div>
     </div>
@@ -169,18 +170,49 @@ document.getElementById('themeBtn').onclick = ()=>{
 }
 </script>
 <script>
-document.getElementById("amber-sub-bar").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const f = e.currentTarget, msg = f.querySelector("[data-msg]");
-  msg.textContent = "提交中...";
-  const res = await fetch("https://amber.pub/api/newsletter/subscribe/calabozo", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ email: f.email.value, website: f.website.value })
-  });
-  const data = await res.json();
-  msg.textContent = res.ok ? data.message : (data.error || "订阅失败");
-  if (res.ok) f.reset();
+document.addEventListener("DOMContentLoaded", () => {
+    const bar = document.querySelector(".alertbar");
+    const closeBtn = document.querySelector(".alertbar-close");
+    if (!bar) return;
+    // 检查访问者之前是否关闭过订阅栏
+    if (localStorage.getItem("amber_sub_bar_closed") === "1") {
+        bar.style.display = "none";
+    }
+    // 关闭订阅栏
+    closeBtn?.addEventListener("click", () => {
+        bar.style.display = "none";
+        localStorage.setItem("amber_sub_bar_closed", "1");
+    });
+    // 邮件订阅
+    const form = document.getElementById("amber-sub-bar");
+    if (!form) return;
+    form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const msg = form.querySelector("[data-msg]");
+        msg.textContent = "提交中...";
+        try {
+            const res = await fetch(
+                "https://amber.pub/api/newsletter/subscribe/calabozo",
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        email: form.email.value,
+                        website: form.website.value
+                    })
+                }
+            );
+            const data = await res.json();
+            msg.textContent = res.ok
+                ? data.message
+                : (data.error || "订阅失败");
+            if (res.ok) form.reset();
+        } catch (error) {
+            msg.textContent = "网络异常，请稍后重试";
+        }
+    });
 });
 </script>
 </body>

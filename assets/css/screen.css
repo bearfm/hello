@@ -742,6 +742,27 @@ iframe { max-width: 100%; }
   border-color: var(--bs-accent-hover);
 }
 
+.alertbar-close {
+    position: absolute;
+    top: 8px;
+    right: 15px;
+    z-index: 10;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    color: var(--bs-quote-border);
+    font-size: 24px;
+    line-height: 28px;
+    cursor: pointer;
+    transition: color .2s ease;
+}
+
+.alertbar-close:hover {
+    color: var(--bs-link-hover);
+}
+
 .form-control::placeholder { color: var(--bs-color-secondary); }
 
 .authorpage h1 { font-weight: 700; font-size: 30px; }
