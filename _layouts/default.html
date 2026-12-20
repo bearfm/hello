@@ -169,22 +169,37 @@ document.getElementById('themeBtn').onclick = ()=>{
   localStorage.setItem('theme', next);
 }
 </script>
+
 <script>
 document.addEventListener("DOMContentLoaded", () => {
     const bar = document.querySelector(".alertbar");
     const closeBtn = document.querySelector(".alertbar-close");
+    const form = document.getElementById("amber-sub-bar");
     if (!bar) return;
-    // 检查访问者之前是否关闭过订阅栏
-    if (localStorage.getItem("amber_sub_bar_closed") === "1") {
+    // ==============================
+    // 1. 订阅栏关闭状态管理（24小时）
+    // ==============================
+    const STORAGE_KEY = "amber_sub_bar_closed";
+    const CLOSE_DURATION = 24 * 60 * 60 * 1000;
+    const closedTime = Number(localStorage.getItem(STORAGE_KEY));
+    // 判断是否仍在24小时关闭期内
+    const isClosed =
+        closedTime > 0 &&
+        (Date.now() - closedTime < CLOSE_DURATION);
+    if (isClosed) {
         bar.classList.add("user-closed");
+    } else {
+        localStorage.removeItem(STORAGE_KEY);
+        bar.classList.remove("user-closed");
     }
-    // 关闭订阅栏
+    // 点击关闭按钮
     closeBtn?.addEventListener("click", () => {
         bar.classList.add("user-closed");
-        localStorage.setItem("amber_sub_bar_closed", "1");
+        localStorage.setItem(STORAGE_KEY, Date.now().toString());
     });
-    // 邮件订阅
-    const form = document.getElementById("amber-sub-bar");
+    // ==============================
+    // 2. 邮件订阅功能
+    // ==============================
     if (!form) return;
     form.addEventListener("submit", async (e) => {
         e.preventDefault();
@@ -208,7 +223,9 @@ document.addEventListener("DOMContentLoaded", () => {
             msg.textContent = res.ok
                 ? data.message
                 : (data.error || "订阅失败");
-            if (res.ok) form.reset();
+            if (res.ok) {
+                form.reset();
+            }
         } catch (error) {
             msg.textContent = "网络异常，请稍后重试";
         }
