@@ -38,7 +38,7 @@ image: https://cos.ezradio.net/theme/hifriend.avif?imageSlim
 
 <div class="sticky-top sticky-top-80">
 <h5>友链请填下表</h5>
-<form id="applyForm" action="https://web3forms.com" method="POST" class="mt-4">
+<form id="applyForm" action="https://api.web3forms.com/submit" method="POST" class="mt-4">
   <!-- 核心配置：替换为你收到的 Access Key -->
   <input type="hidden" name="access_key" value="bd2d8e1a-4490-4922-b211-9d3e4ce96b85">
   <!-- 自定义邮件标题，方便在邮箱里一眼认出 -->
@@ -50,26 +50,33 @@ image: https://cos.ezradio.net/theme/hifriend.avif?imageSlim
     <label for="site_name" class="form-label">网站名称 <span class="text-danger">*</span></label>
     <input type="text" class="form-control" id="site_name" name="网站名称" placeholder="你的网站叫什么" required>
   </div>
+  
   <div class="mb-3">
     <label for="site_url" class="form-label">网站地址 <span class="text-danger">*</span></label>
     <input type="url" class="form-control" id="site_url" name="网站地址" placeholder="https://" required>
   </div>
+  
   <div class="mb-3">
     <label for="site_icon" class="form-label">网站图标</label>
     <input type="url" class="form-control" id="site_icon" name="网站图标" placeholder="Gravatar 或 favicon 图片地址">
   </div>
+  
   <div class="mb-3">
     <label for="site_intro" class="form-label">网站简介</label>
     <textarea class="form-control" id="site_intro" name="网站简介" rows="5" placeholder="一句话介绍你的网站"></textarea>
   </div>
+  
   <!-- Web3Forms 专用蜜罐反垃圾字段，保持隐藏 -->
   <input type="checkbox" name="botcheck" class="hidden" style="display: none;">
+  
   <button type="submit" class="btn btn-outline-info w-100">提交链接申请</button>
 </form>
+
 <!-- 成功提示，默认隐藏 -->
 <div id="successMsg" style="display:none; text-align:center; color:#2e7d32; font-size:16px; padding:20px;">
     您的申请已经提交成功，感谢您的填写！
 </div>
+
 <script>
     const form = document.getElementById('applyForm');
     const btn  = form.querySelector('button[type="submit"], input[type="submit"]');
@@ -84,7 +91,7 @@ image: https://cos.ezradio.net/theme/hifriend.avif?imageSlim
         const object = Object.fromEntries(formData);
         const jsonString = JSON.stringify(object);
         try {
-            const res = await fetch('https://web3forms.com', {
+            const res = await fetch('https://api.web3forms.com/submit', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -98,11 +105,11 @@ image: https://cos.ezradio.net/theme/hifriend.avif?imageSlim
                 form.style.display = 'none';
                 document.getElementById('successMsg').style.display = 'block';
             } else {
-                alert('提交失败：' + (json.message || '请检查 Access Key 是否正确'));
+                alert('提交失败：' + (json.message || '请检查 Access Key 是否填写正确'));
                 if (btn) { btn.disabled = false; btn.value = btn.innerText = btn.dataset.origin; }
             }
         } catch (err) {
-            console.error('提交报错详情：', err);
+            console.error('提交异常：', err);
             alert('网络异常，请检查后重试');
             if (btn) { btn.disabled = false; btn.value = btn.innerText = btn.dataset.origin; }
         }
