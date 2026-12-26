@@ -38,64 +38,63 @@ image: https://cos.ezradio.net/theme/hifriend.avif?imageSlim
 
 <div class="sticky-top sticky-top-80">
 <h5>友链请填下表</h5>
-<form id="applyForm" action="https://formlm.me/api/v3/share/2Pe6j0r88k8InlWoRTDkhCXj3NpxvHifWNXjxhy2HPJNh8/form" method="POST" enctype="application/x-www-form-urlencoded" class="mt-4">
+<form id="applyForm" action="https://web3forms.com" method="POST" class="mt-4">
+  <!-- 核心配置：替换为你收到的 Access Key -->
+  <input type="hidden" name="access_key" value="bd2d8e1a-4490-4922-b211-9d3e4ce96b85">
+  <!-- 自定义邮件标题，方便在邮箱里一眼认出 -->
+  <input type="hidden" name="subject" value="【博客友链申请】收到新的友链提交">
+  <!-- 发件人显示名称 -->
+  <input type="hidden" name="from_name" value="博客友链助手">
+
   <div class="mb-3">
     <label for="site_name" class="form-label">网站名称 <span class="text-danger">*</span></label>
-    <input type="text" class="form-control" id="site_name" name="site_name" placeholder="你的网站叫什么" required>
+    <input type="text" class="form-control" id="site_name" name="网站名称" placeholder="你的网站叫什么" required>
   </div>
-  
   <div class="mb-3">
     <label for="site_url" class="form-label">网站地址 <span class="text-danger">*</span></label>
-    <input type="url" class="form-control" id="site_url" name="site_url" placeholder="https://" required>
+    <input type="url" class="form-control" id="site_url" name="网站地址" placeholder="https://" required>
   </div>
-  
   <div class="mb-3">
     <label for="site_icon" class="form-label">网站图标</label>
-    <input type="url" class="form-control" id="site_icon" name="site_icon" placeholder="Gravatar 或 favicon 图片地址">
+    <input type="url" class="form-control" id="site_icon" name="网站图标" placeholder="Gravatar 或 favicon 图片地址">
   </div>
-  
   <div class="mb-3">
     <label for="site_intro" class="form-label">网站简介</label>
-    <textarea class="form-control" id="site_intro" name="site_intro" rows="5" placeholder="一句话介绍你的网站"></textarea>
+    <textarea class="form-control" id="site_intro" name="网站简介" rows="5" placeholder="一句话介绍你的网站"></textarea>
   </div>
-  
-  <!-- 蜜罐反垃圾字段，保持隐藏，不要改 name -->
-  <input type="text" name="_gotcha" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true">
-  
+  <!-- Web3Forms 专用蜜罐反垃圾字段，保持隐藏 -->
+  <input type="checkbox" name="botcheck" class="hidden" style="display: none;">
   <button type="submit" class="btn btn-outline-info w-100">提交链接申请</button>
 </form>
 <!-- 成功提示，默认隐藏 -->
 <div id="successMsg" style="display:none; text-align:center; color:#2e7d32; font-size:16px; padding:20px;">
     您的申请已经提交成功，感谢您的填写！
 </div>
-
 <script>
     const form = document.getElementById('applyForm');
     const btn  = form.querySelector('button[type="submit"], input[type="submit"]');
 
     form.addEventListener('submit', async function (e) {
-        e.preventDefault();                       // 关键：阻止页面跳转
+        e.preventDefault();
 
-        if (btn) { btn.disabled = true; btn.dataset.origin = btn.value || btn.innerText; btn.value = btn.innerText = '提交中...'; }
-
-        // 用 URLSearchParams，保持和原表单一致的 x-www-form-urlencoded 格式
-        const data = new URLSearchParams(new FormData(form));
-
+        if (btn) { 
+            btn.disabled = true; 
+            btn.dataset.origin = btn.value || btn.innerText; 
+            btn.value = btn.innerText = '提交中...'; 
+        }
+        const formData = new FormData(form);
         try {
             const res = await fetch(form.action, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                body: data
+                body: formData
             });
-
             const json = await res.json();
-
-            if (json.code === 200) {
+            if (json.success) {
                 form.reset();
                 form.style.display = 'none';
                 document.getElementById('successMsg').style.display = 'block';
             } else {
-                alert('提交失败：' + (json.msg || '请重试'));
+                alert('提交失败：' + (json.message || '请重试'));
                 if (btn) { btn.disabled = false; btn.value = btn.innerText = btn.dataset.origin; }
             }
         } catch (err) {
