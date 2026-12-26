@@ -73,31 +73,36 @@ image: https://cos.ezradio.net/theme/hifriend.avif?imageSlim
 <script>
     const form = document.getElementById('applyForm');
     const btn  = form.querySelector('button[type="submit"], input[type="submit"]');
-
     form.addEventListener('submit', async function (e) {
         e.preventDefault();
-
         if (btn) { 
             btn.disabled = true; 
             btn.dataset.origin = btn.value || btn.innerText; 
             btn.value = btn.innerText = '提交中...'; 
         }
         const formData = new FormData(form);
+        const object = Object.fromEntries(formData);
+        const jsonString = JSON.stringify(object);
         try {
-            const res = await fetch(form.action, {
+            const res = await fetch('https://web3forms.com', {
                 method: 'POST',
-                body: formData
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                },
+                body: jsonString
             });
             const json = await res.json();
-            if (json.success) {
+            if (res.status === 200 && json.success) {
                 form.reset();
                 form.style.display = 'none';
                 document.getElementById('successMsg').style.display = 'block';
             } else {
-                alert('提交失败：' + (json.message || '请重试'));
+                alert('提交失败：' + (json.message || '请检查 Access Key 是否正确'));
                 if (btn) { btn.disabled = false; btn.value = btn.innerText = btn.dataset.origin; }
             }
         } catch (err) {
+            console.error('提交报错详情：', err);
             alert('网络异常，请检查后重试');
             if (btn) { btn.disabled = false; btn.value = btn.innerText = btn.dataset.origin; }
         }
