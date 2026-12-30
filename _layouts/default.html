@@ -236,41 +236,65 @@ document.addEventListener("DOMContentLoaded", () => {
 <script src="https://cos.ezradio.net/ajax/libs/confetti.js/2.2.0/confetti.min.js"></script>
 <script>
   document.addEventListener("DOMContentLoaded", function () {
-    // 1. 检查当前浏览器标签页会话是否已经放过礼花
-    const storageKey = "blog_celebration_shown";
+    const storageKey = "blog_celebration_shown_v2";
     if (sessionStorage.getItem(storageKey)) {
-      return; // 已经放过则直接退出，不再干扰阅读
+      return;
     }
-
-    // 2. 标记为已播放
     sessionStorage.setItem(storageKey, "true");
 
-    // 3. 延迟 500 毫秒等待页面渲染稳定后，从左右两侧各喷发一次彩带
+    // 喜庆但不刺眼的暖调节日配色（朱红、暖金、橙红、松绿、杏黄）
+    const colors = ['#d9381e', '#f4a261', '#e9c46a', '#2a9d8f', '#ff6b6b'];
+
+    // 1. 开幕第 0.4 秒：左右两侧礼花同时喷发，拉开序幕
     setTimeout(function () {
-      const colors = ['#e63946', '#f4a261', '#2a9d8f', '#e9c46a', '#f77f00'];
-
-      // 左侧向右上喷发
       confetti({
-        particleCount: 55,
+        particleCount: 70,
         angle: 60,
-        spread: 55,
-        origin: { x: 0, y: 0.7 },
-        colors: colors,
-        zIndex: 9999,
-        disableForReducedMotion: true // 尊重用户的“减少动态效果”系统设置
-      });
-
-      // 右侧向左上喷发
-      confetti({
-        particleCount: 55,
-        angle: 120,
-        spread: 55,
-        origin: { x: 1, y: 0.7 },
+        spread: 65,
+        startVelocity: 45,
+        origin: { x: 0, y: 0.75 },
         colors: colors,
         zIndex: 9999,
         disableForReducedMotion: true
       });
-    }, 500);
+      confetti({
+        particleCount: 70,
+        angle: 120,
+        spread: 65,
+        startVelocity: 45,
+        origin: { x: 1, y: 0.75 },
+        colors: colors,
+        zIndex: 9999,
+        disableForReducedMotion: true
+      });
+    }, 400);
+
+    // 2. 紧接着进行 2.2 秒的“高空烟花连放”（每隔 0.35 秒在上方随机炸开一朵）
+    const duration = 2200;
+    const end = Date.now() + duration;
+
+    const interval = setInterval(function () {
+      if (Date.now() > end) {
+        return clearInterval(interval);
+      }
+
+      confetti({
+        particleCount: 45,
+        startVelocity: 28,
+        spread: 360, // 360度全方位炸开，模拟烟花
+        ticks: 70,   // 粒子滞空时间稍长，飘落更优雅
+        gravity: 0.8,
+        scalar: 0.95,
+        origin: {
+          // 烟花集中在屏幕上方的左右两侧与中上区域，尽量少挡正文
+          x: Math.random() * 0.7 + 0.15,
+          y: Math.random() * 0.35 + 0.1
+        },
+        colors: colors,
+        zIndex: 9999,
+        disableForReducedMotion: true
+      });
+    }, 350);
   });
 </script>
 
