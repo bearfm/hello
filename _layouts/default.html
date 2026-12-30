@@ -232,5 +232,47 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 });
 </script>
+<!-- 引入轻量级礼花动效库 -->
+<script src="https://cos.ezradio.net/ajax/libs/confetti.js/2.2.0/confetti.min.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    // 1. 检查当前浏览器标签页会话是否已经放过礼花
+    const storageKey = "blog_celebration_shown";
+    if (sessionStorage.getItem(storageKey)) {
+      return; // 已经放过则直接退出，不再干扰阅读
+    }
+
+    // 2. 标记为已播放
+    sessionStorage.setItem(storageKey, "true");
+
+    // 3. 延迟 500 毫秒等待页面渲染稳定后，从左右两侧各喷发一次彩带
+    setTimeout(function () {
+      const colors = ['#e63946', '#f4a261', '#2a9d8f', '#e9c46a', '#f77f00'];
+
+      // 左侧向右上喷发
+      confetti({
+        particleCount: 55,
+        angle: 60,
+        spread: 55,
+        origin: { x: 0, y: 0.7 },
+        colors: colors,
+        zIndex: 9999,
+        disableForReducedMotion: true // 尊重用户的“减少动态效果”系统设置
+      });
+
+      // 右侧向左上喷发
+      confetti({
+        particleCount: 55,
+        angle: 120,
+        spread: 55,
+        origin: { x: 1, y: 0.7 },
+        colors: colors,
+        zIndex: 9999,
+        disableForReducedMotion: true
+      });
+    }, 500);
+  });
+</script>
+
 </body>
 </html>
