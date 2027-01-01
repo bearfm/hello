@@ -4,8 +4,6 @@ title: "把干制食材作为防灾食品"
 author: me
 categories: [ Foodie,Explore ]
 image: https://cos.ezradio.net/post/9dddeea5d550b91f696b132d20ef666a.avif?imageSlim
-featured: true
-hidden: true
 ---
 
 多年前，我曾在某本杂志（或是网上）看过一篇专门介绍“干制食材”的科普文。在我们日常生活里，新鲜的时蔬往往是首选的佳肴，而干制的、腌制的食材通常是最为餐桌最后的底线。通常如果不是实在没办法了，几乎这些食物会丢弃在厨房的某个角落里，很久都不见光日。<!--more-->
