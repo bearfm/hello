@@ -5,8 +5,7 @@ title: 肆季物語
 
 <!-- Site Title
 ================================================== -->
-<!-- <div class="banner" id="themeBanner" style="background-image:url({% include banner.html %})">-->
-<div class="banner" id="themeBanner" style="background-image:url(https://cos.ezradio.net/theme/jie/ri/newyears.avif)">
+<div class="banner" id="themeBanner" style="background-image:url({% include banner.html %})">
     <div id="daily" class="container">
         <h3 class="sitetitle" id="zh"></h3>
         <p class="lead" id="en"></p>
@@ -75,23 +74,22 @@ title: 肆季物語
 
 <script>
 function icibaCallback(data) {
-  document.getElementById('en').textContent = data.content;
-  document.getElementById('zh').textContent = data.note;
+    document.getElementById('en').textContent = data.content;
+    document.getElementById('zh').textContent = data.note;
+    var banner = document.getElementById('themeBanner');
+    var imageUrl = data.picture2 || data.picture;
+    if (imageUrl) {
+        var img = new Image();
+        img.onload = function() {
+            banner.style.backgroundImage = 'linear-gradient(90deg, rgba(0, 0, 0, 0.3) 0%, rgba(0, 0, 0, 0.2) 55%, rgba(0, 0, 0, 0) 100%), url("' + imageUrl + '")';
+        };
+        img.onerror = function() {
+            console.warn('金山词霸每日图片加载失败，保留默认背景');
+        };
+        img.src = imageUrl;
+    }
 }
 var s = document.createElement('script');
 s.src = 'https://open.iciba.com/dsapi/?callback=icibaCallback';
 document.body.appendChild(s);
 </script>
-<!-- <script>
-(function () {
-  var base = "https://cos.ezradio.net/theme/banner/";
-  var tail = new Date().getDate() % 10;
-  var url  = base + "tbh" + tail + ".avif";
-  var el   = document.getElementById("themeBanner");
-  if (!el) return;
-  var probe = new Image();
-  probe.onload  = function () { el.style.backgroundImage = "url(" + url + ")"; };
-  probe.onerror = function () { /* 保持 banner.html 的兜底图不变 */ };
-  probe.src = url;
-})();
-</script> -->

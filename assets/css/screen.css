@@ -839,7 +839,11 @@ iframe { max-width: 100%; }
 
 .banner {
   display: flex !important;
-  background: #f7f5f0 center / cover;
+  background: #f7f5f0;
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-blend-mode: normal;
   height: 350px;
   line-height: 1.6;
 }
